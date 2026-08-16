@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String    @id @default(cuid())
+  login      String    @unique
+  password   String
+  nickname   String
+  handle     String?   @unique
+  avatarUrl  String?
+  // НОВЫЕ ПОЛЯ
+  email      String?
+  birthDay   String?
+  birthMonth String?
+
+  isVerified Boolean   @default(false)
+  isOnline   Boolean   @default(false)
+  chatsA     Chat[]    @relation("A")
+  chatsB     Chat[]    @relation("B")
+  messages   Message[]
+}
+
+model Chat {
+  id        String    @id @default(cuid())
+  userAId   String
+  userBId   String
+  userA     User      @relation("A", fields: [userAId], references: [id])
+  userB     User      @relation("B", fields: [userBId], references: [id])
+  messages  Message[]
+  updatedAt DateTime  @updatedAt
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  text      String
+  createdAt DateTime @default(now())
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id])
+  replyToId String?
+}
